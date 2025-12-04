@@ -1,52 +1,64 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-HK">
 <head>
     <meta charset="UTF-8">
-    <title>利東遊樂場 - 音樂派對版</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>利東遊樂場 - 全螢幕適配版</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap');
 
+        /* 使用 vmin 作為主要單位，1vmin = 螢幕較短邊的 1% */
         body { margin: 0; overflow: hidden; background-color: #1a1a2e; font-family: 'Fredoka One', cursive; user-select: none; }
         #canvas-container { width: 100vw; height: 100vh; display: block; }
         
         /* --- UI 層設計 --- */
         #ui-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; display: flex; flex-direction: column; justify-content: center; align-items: center; }
         
-        /* 主選單 */
+        /* 主選單 - 使用相對單位 */
         #menu-screen { 
             text-align: center; pointer-events: auto; 
             background: rgba(0, 0, 0, 0.7); 
-            backdrop-filter: blur(15px);
-            padding: 40px 80px; border-radius: 40px; 
-            border: 4px solid rgba(255,255,255,0.3);
-            box-shadow: 0 0 80px rgba(255,0,222,0.4);
+            backdrop-filter: blur(10px);
+            padding: 5vmin 8vmin; /* 自動調整內距 */
+            border-radius: 4vmin; 
+            border: 0.5vmin solid rgba(255,255,255,0.3);
+            box-shadow: 0 0 10vmin rgba(255,0,222,0.4);
+            width: 60vw; /* 寬度佔螢幕 60% */
+            max-width: 800px;
             animation: floatMenu 4s ease-in-out infinite;
         }
 
         h1 { 
-            color: #fff; font-size: 70px; margin: 0 0 30px 0; 
-            text-shadow: 0 0 15px #ff00de, 0 0 30px #00ffff;
-            letter-spacing: 3px;
+            color: #fff; 
+            font-size: 8vmin; /* 字體隨螢幕大小變化 */
+            margin: 0 0 3vmin 0; 
+            text-shadow: 0 0 2vmin #ff00de, 0 0 4vmin #00ffff;
+            letter-spacing: 0.5vmin;
         }
 
         .game-btn { 
-            display: block; width: 400px; padding: 20px; margin: 20px auto; 
-            font-size: 30px; font-family: 'Fredoka One', cursive;
+            display: block; 
+            width: 80%; /* 按鈕寬度佔選單的 80% */
+            margin: 2vmin auto; 
+            padding: 2vmin; 
+            font-size: 3.5vmin; /* 字體自動調整 */
+            font-family: 'Fredoka One', cursive;
             background: linear-gradient(90deg, #ff00de, #00ffff); 
-            color: white; border: none; border-radius: 60px; 
+            color: white; border: none; border-radius: 10vmin; 
             cursor: pointer; transition: all 0.2s; 
-            box-shadow: 0 8px 20px rgba(0,0,0,0.4);
-            border: 3px solid white;
+            box-shadow: 0 1vmin 2vmin rgba(0,0,0,0.4);
+            border: 0.4vmin solid white;
         }
         
-        .game-btn:hover { transform: scale(1.05) translateY(-5px); box-shadow: 0 15px 30px rgba(0,255,255,0.5); }
+        .game-btn:hover { transform: scale(1.05) translateY(-0.5vmin); box-shadow: 0 2vmin 4vmin rgba(0,255,255,0.5); }
         .game-btn:active { transform: scale(0.98); }
 
         /* 音樂開關按鈕 */
         #sound-toggle {
-            position: absolute; top: 20px; right: 20px; pointer-events: auto;
-            font-size: 30px; background: rgba(255,255,255,0.2); color: white;
-            border: 2px solid white; border-radius: 50%; width: 60px; height: 60px;
+            position: absolute; top: 3vmin; right: 3vmin; pointer-events: auto;
+            font-size: 4vmin; background: rgba(255,255,255,0.2); color: white;
+            border: 0.3vmin solid white; border-radius: 50%; 
+            width: 8vmin; height: 8vmin;
             cursor: pointer; z-index: 200; display: flex; justify-content: center; align-items: center;
         }
 
@@ -54,62 +66,61 @@
         #game-ui { display: none; width: 100%; height: 100%; pointer-events: none; }
         
         .split-line { 
-            position: absolute; left: 50%; top: 0; bottom: 0; width: 8px; 
+            position: absolute; left: 50%; top: 0; bottom: 0; width: 1vmin; 
             background: linear-gradient(to bottom, #ff00de, #00ffff); 
             transform: translateX(-50%); z-index: 10; 
-            box-shadow: 0 0 20px white;
+            box-shadow: 0 0 2vmin white;
         }
 
         .score-board { 
-            position: absolute; top: 30px; width: 100%; display: flex; justify-content: space-between; 
-            padding: 0 100px; box-sizing: border-box; font-size: 40px; color: white; 
-            text-shadow: 3px 3px 0 #000; z-index: 20; 
+            position: absolute; top: 3vmin; width: 100%; display: flex; justify-content: space-between; 
+            padding: 0 10vmin; box-sizing: border-box; 
+            font-size: 5vmin; color: white; 
+            text-shadow: 0.5vmin 0.5vmin 0 #000; z-index: 20; 
         }
         
         .player-badge {
-            background: rgba(0,0,0,0.7); padding: 10px 40px; border-radius: 30px; 
-            border: 3px solid white; box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            background: rgba(0,0,0,0.7); padding: 1vmin 4vmin; border-radius: 5vmin; 
+            border: 0.4vmin solid white; box-shadow: 0 1vmin 2vmin rgba(0,0,0,0.5);
         }
 
         .timer-box { 
-            position: absolute; top: 20px; left: 50%; transform: translateX(-50%); 
-            font-size: 50px; color: #fff; 
+            position: absolute; top: 2vmin; left: 50%; transform: translateX(-50%); 
+            font-size: 6vmin; color: #fff; 
             background: radial-gradient(circle, #ffaa00, #ff4500);
-            width: 110px; height: 110px; line-height: 110px; text-align: center;
-            border-radius: 50%; border: 5px solid white;
-            box-shadow: 0 0 30px #ff4500; z-index: 20; 
+            width: 12vmin; height: 12vmin; line-height: 12vmin; text-align: center;
+            border-radius: 50%; border: 0.6vmin solid white;
+            box-shadow: 0 0 4vmin #ff4500; z-index: 20; 
         }
 
         .back-btn { 
-            position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); pointer-events: auto; 
-            padding: 15px 50px; font-size: 24px; background: #ff4444; color: white; border: none; 
-            border-radius: 20px; cursor: pointer; z-index: 30; box-shadow: 0 5px 0 #aa0000;
-            font-family: 'Fredoka One', cursive; border: 2px solid white;
+            position: absolute; bottom: 4vmin; left: 50%; transform: translateX(-50%); pointer-events: auto; 
+            padding: 1.5vmin 5vmin; font-size: 3vmin; background: #ff4444; color: white; border: none; 
+            border-radius: 3vmin; cursor: pointer; z-index: 30; box-shadow: 0 0.5vmin 0 #aa0000;
+            font-family: 'Fredoka One', cursive; border: 0.3vmin solid white;
         }
-        .back-btn:active { transform: translateX(-50%) translateY(5px); box-shadow: none; }
+        .back-btn:active { transform: translateX(-50%) translateY(0.5vmin); box-shadow: none; }
 
         /* 勝利訊息 */
         #win-msg { 
             display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
-            font-size: 90px; color: #fff; text-align: center;
-            text-shadow: 0 0 20px #ffd700; z-index: 100; 
-            background: rgba(0,0,0,0.95); padding: 50px 100px; border-radius: 50px; 
-            border: 8px solid #ffd700; animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-size: 10vmin; color: #fff; text-align: center; width: 80%;
+            text-shadow: 0 0 2vmin #ffd700; z-index: 100; 
+            background: rgba(0,0,0,0.95); padding: 5vmin; border-radius: 5vmin; 
+            border: 1vmin solid #ffd700; animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
 
-        .instruction { color: #eee; margin-top: 30px; font-size: 18px; line-height: 1.6; font-family: sans-serif; }
+        .instruction { color: #eee; margin-top: 3vmin; font-size: 2.5vmin; line-height: 1.6; font-family: sans-serif; }
 
-        @keyframes floatMenu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes floatMenu { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5vmin); } }
         @keyframes popIn { from { transform: translate(-50%, -50%) scale(0); } to { transform: translate(-50%, -50%) scale(1); } }
     </style>
-    <!-- 引入 Three.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
     <div id="canvas-container"></div>
     
-    <!-- 音效開關 -->
     <div id="sound-toggle" onclick="toggleSound()">🔊</div>
 
     <div id="ui-layer">
@@ -125,7 +136,7 @@
                 請連接 Switch Joy-Con 並使用 JoyToKey：<br>
                 🔴 <b>玩家 1 (左)：</b> 映射為鍵盤 <b>"Z"</b><br>
                 🔵 <b>玩家 2 (右)：</b> 映射為鍵盤 <b>"M"</b><br>
-                <span style="color:#ffff00; font-size: 14px;">(提示：請開啟電腦喇叭以享受音樂！)</span>
+                <span style="color:#ffff00; font-size: 2vmin;">(提示：請開啟電腦喇叭以享受音樂！)</span>
             </div>
         </div>
 
@@ -143,104 +154,66 @@
     </div>
 
 <script>
-    // --- 音效系統 (Audio System) ---
+    // --- 音效系統 ---
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     let isMuted = false;
     let currentBgm = null;
 
-    // BGM 列表 (使用網路上免版權的輕音樂連結)
     const bgmSources = {
-        menu: "https://cdn.pixabay.com/download/audio/2022/11/22/audio_febc508520.mp3?filename=happy-kids-126552.mp3", // 歡快
-        game1: "https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=funny-bgm-24074.mp3", // 氣球 (滑稽)
-        game2: "https://cdn.pixabay.com/download/audio/2022/03/24/audio_ff33700359.mp3?filename=upbeat-pop-rock-113889.mp3", // 跑步 (搖滾快節奏)
-        game3: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=calm-background-music-112384.mp3", // 釣魚 (輕鬆)
-        game4: "https://cdn.pixabay.com/download/audio/2022/10/25/audio_590569205d.mp3?filename=cartoon-124068.mp3" // 雪糕 (卡通)
+        menu: "https://cdn.pixabay.com/download/audio/2022/11/22/audio_febc508520.mp3?filename=happy-kids-126552.mp3",
+        game1: "https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0a13f69d2.mp3?filename=funny-bgm-24074.mp3",
+        game2: "https://cdn.pixabay.com/download/audio/2022/03/24/audio_ff33700359.mp3?filename=upbeat-pop-rock-113889.mp3",
+        game3: "https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=calm-background-music-112384.mp3",
+        game4: "https://cdn.pixabay.com/download/audio/2022/10/25/audio_590569205d.mp3?filename=cartoon-124068.mp3"
     };
 
     function playBgm(type) {
-        if (currentBgm) {
-            currentBgm.pause();
-            currentBgm.currentTime = 0;
-        }
+        if (currentBgm) { currentBgm.pause(); currentBgm.currentTime = 0; }
         if (isMuted) return;
-
         currentBgm = new Audio(bgmSources[type]);
-        currentBgm.loop = true;
-        currentBgm.volume = 0.4; // 背景音樂小聲一點
-        currentBgm.play().catch(e => console.log("需要使用者互動才能播放音樂"));
+        currentBgm.loop = true; currentBgm.volume = 0.4;
+        currentBgm.play().catch(e => console.log("等待互動"));
     }
 
-    function stopBgm() {
-        if (currentBgm) {
-            currentBgm.pause();
-            currentBgm.currentTime = 0;
-        }
-    }
-
-    // 合成音效 (Synthesizer SFX) - 不需要下載檔案，直接生成
     function playSound(type) {
         if (isMuted) return;
         const osc = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
-        osc.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-
+        osc.connect(gainNode); gainNode.connect(audioCtx.destination);
         const now = audioCtx.currentTime;
 
-        if (type === 'click') { // 按鈕聲
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(800, now);
-            osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
-            gainNode.gain.setValueAtTime(0.3, now);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-            osc.start(now);
-            osc.stop(now + 0.1);
+        if (type === 'click') {
+            osc.type = 'sine'; osc.frequency.setValueAtTime(800, now); osc.frequency.exponentialRampToValueAtTime(300, now + 0.1);
+            gainNode.gain.setValueAtTime(0.3, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now); osc.stop(now + 0.1);
         } 
-        else if (type === 'action') { // 遊戲動作 (搖動)
-            osc.type = 'triangle';
-            // 隨機音高，增加趣味
-            const freq = 300 + Math.random() * 200;
+        else if (type === 'action') {
+            osc.type = 'triangle'; const freq = 300 + Math.random() * 200;
             osc.frequency.setValueAtTime(freq, now);
-            gainNode.gain.setValueAtTime(0.2, now);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
-            osc.start(now);
-            osc.stop(now + 0.1);
+            gainNode.gain.setValueAtTime(0.2, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+            osc.start(now); osc.stop(now + 0.1);
         }
-        else if (type === 'win') { // 勝利音效
+        else if (type === 'win') {
             osc.type = 'square';
-            osc.frequency.setValueAtTime(400, now);
-            osc.frequency.setValueAtTime(600, now + 0.1);
-            osc.frequency.setValueAtTime(800, now + 0.2);
-            osc.frequency.setValueAtTime(1200, now + 0.3);
-            gainNode.gain.setValueAtTime(0.3, now);
-            gainNode.gain.linearRampToValueAtTime(0, now + 1);
-            osc.start(now);
-            osc.stop(now + 1);
+            osc.frequency.setValueAtTime(400, now); osc.frequency.setValueAtTime(600, now + 0.1);
+            osc.frequency.setValueAtTime(800, now + 0.2); osc.frequency.setValueAtTime(1200, now + 0.3);
+            gainNode.gain.setValueAtTime(0.3, now); gainNode.gain.linearRampToValueAtTime(0, now + 1);
+            osc.start(now); osc.stop(now + 1);
         }
-        else if (type === 'pop') { // 氣球爆破
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(200, now);
-            osc.frequency.exponentialRampToValueAtTime(50, now + 0.2);
-            gainNode.gain.setValueAtTime(0.5, now);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-            osc.start(now);
-            osc.stop(now + 0.2);
+        else if (type === 'pop') {
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(200, now); osc.frequency.exponentialRampToValueAtTime(50, now + 0.2);
+            gainNode.gain.setValueAtTime(0.5, now); gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+            osc.start(now); osc.stop(now + 0.2);
         }
     }
 
     function toggleSound() {
         isMuted = !isMuted;
-        const btn = document.getElementById('sound-toggle');
-        if (isMuted) {
-            btn.innerText = '🔇';
-            if (currentBgm) currentBgm.pause();
-        } else {
-            btn.innerText = '🔊';
-            // 恢復 Audio Context (瀏覽器限制)
+        document.getElementById('sound-toggle').innerText = isMuted ? '🔇' : '🔊';
+        if (isMuted && currentBgm) currentBgm.pause();
+        else if (!isMuted) {
             if (audioCtx.state === 'suspended') audioCtx.resume();
-            // 根據當前狀態播放音樂
-            if (currentGame === 0) playBgm('menu');
-            else playBgm('game' + currentGame);
+            playBgm(currentGame === 0 ? 'menu' : 'game' + currentGame);
         }
     }
 
@@ -252,8 +225,6 @@
     let isGameOver = false;
     let objects = { p1: {}, p2: {}, env: [], particles: [] };
     let clock = new THREE.Clock();
-    
-    // 難度設定
     const DIFFICULTY_STEP = 0.4; 
 
     // --- 初始化 ---
@@ -267,6 +238,8 @@
         camera.lookAt(0, 2, 0);
 
         renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        // 關鍵：設置像素比，適配高清螢幕
+        renderer.setPixelRatio(window.devicePixelRatio); 
         renderer.setSize(window.innerWidth, window.innerHeight);
         renderer.shadowMap.enabled = true;
         renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -278,18 +251,13 @@
         const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
         dirLight.position.set(20, 50, 20);
         dirLight.castShadow = true;
-        dirLight.shadow.camera.top = 50;
-        dirLight.shadow.camera.bottom = -50;
-        dirLight.shadow.camera.left = -50;
-        dirLight.shadow.camera.right = 50;
-        dirLight.shadow.mapSize.width = 2048;
-        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.camera.top = 50; dirLight.shadow.camera.bottom = -50;
+        dirLight.shadow.camera.left = -50; dirLight.shadow.camera.right = 50;
+        dirLight.shadow.mapSize.width = 2048; dirLight.shadow.mapSize.height = 2048;
         scene.add(dirLight);
 
         window.addEventListener('resize', onWindowResize, false);
         document.addEventListener('keydown', handleInput);
-
-        // 嘗試播放主選單音樂 (需使用者互動)
         document.body.addEventListener('click', () => {
             if (audioCtx.state === 'suspended') audioCtx.resume();
             if (currentGame === 0 && !currentBgm && !isMuted) playBgm('menu');
@@ -299,7 +267,6 @@
         animate();
     }
 
-    // --- 遊戲流程 ---
     function startGame(gameId) {
         playSound('click');
         currentGame = gameId;
@@ -312,7 +279,7 @@
         document.getElementById('timer-display').innerText = gameTimer;
 
         clearScene();
-        playBgm('game' + gameId); // 切換音樂
+        playBgm('game' + gameId);
 
         if(gameId === 1) setupBalloonGame();
         else if(gameId === 2) setupRunningGame();
@@ -335,18 +302,15 @@
         document.getElementById('menu-screen').style.display = 'block';
         document.getElementById('game-ui').style.display = 'none';
         document.getElementById('win-msg').style.display = 'none';
-        
-        camera.position.set(0, 6, 18);
-        camera.lookAt(0, 2, 0);
-        
+        camera.position.set(0, 6, 18); camera.lookAt(0, 2, 0);
         clearScene();
         createMenuBackground();
-        playBgm('menu'); // 切換回主選單音樂
+        playBgm('menu');
     }
 
     function endGame(msg) {
         isGameOver = true;
-        playSound('win'); // 播放勝利音效
+        playSound('win');
         clearInterval(timerInterval);
         const winDiv = document.getElementById('win-msg');
         winDiv.innerHTML = msg;
@@ -356,18 +320,13 @@
 
     function handleInput(e) {
         if (currentGame === 0 || isGameOver) return;
-
         if (e.key.toLowerCase() === 'z') {
-            p1Progress += DIFFICULTY_STEP;
-            playSound('action'); // 動作音效
-            updateGameVisuals(1);
-            checkWin();
+            p1Progress += DIFFICULTY_STEP; playSound('action');
+            updateGameVisuals(1); checkWin();
         }
         if (e.key.toLowerCase() === 'm') {
-            p2Progress += DIFFICULTY_STEP;
-            playSound('action'); // 動作音效
-            updateGameVisuals(2);
-            checkWin();
+            p2Progress += DIFFICULTY_STEP; playSound('action');
+            updateGameVisuals(2); checkWin();
         }
     }
 
@@ -388,281 +347,161 @@
         scene.fog = null;
     }
 
-    // --- 1. 氣球遊戲 (Balloon) ---
+    // --- 遊戲場景設置 (保持不變) ---
     function setupBalloonGame() {
         scene.background = new THREE.Color(0x87CEEB);
         createFancyFloor();
-
         function createBalloon(color, x) {
             const group = new THREE.Group();
             const geo = new THREE.SphereGeometry(1.5, 64, 64);
-            const mat = new THREE.MeshPhysicalMaterial({ 
-                color: color, metalness: 0.1, roughness: 0.2, clearcoat: 1.0, clearcoatRoughness: 0.1 
-            });
-            const balloon = new THREE.Mesh(geo, mat);
-            balloon.castShadow = true;
-            const knot = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.3, 16), mat);
-            knot.position.y = -1.4; knot.rotation.x = Math.PI;
-            const line = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 3), new THREE.MeshBasicMaterial({color: 0xffffff}));
-            line.position.y = -3;
-            group.add(balloon, knot, line);
-            group.position.set(x, 2, 0);
-            return group;
+            const mat = new THREE.MeshPhysicalMaterial({ color: color, metalness: 0.1, roughness: 0.2, clearcoat: 1.0 });
+            const balloon = new THREE.Mesh(geo, mat); balloon.castShadow = true;
+            const knot = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.3, 16), mat); knot.position.y = -1.4; knot.rotation.x = Math.PI;
+            const line = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 3), new THREE.MeshBasicMaterial({color: 0xffffff})); line.position.y = -3;
+            group.add(balloon, knot, line); group.position.set(x, 2, 0); return group;
         }
-
         objects.p1.balloon = createBalloon(0xff0055, -4); scene.add(objects.p1.balloon);
         objects.p2.balloon = createBalloon(0x0055ff, 4); scene.add(objects.p2.balloon);
-        
-        const pumpGeo = new THREE.CylinderGeometry(0.8, 0.8, 1, 32);
-        const pumpMat = new THREE.MeshStandardMaterial({color: 0x333333});
+        const pumpGeo = new THREE.CylinderGeometry(0.8, 0.8, 1, 32); const pumpMat = new THREE.MeshStandardMaterial({color: 0x333333});
         const p1 = new THREE.Mesh(pumpGeo, pumpMat); p1.position.set(-4, 0.5, 0); scene.add(p1);
         const p2 = new THREE.Mesh(pumpGeo, pumpMat); p2.position.set(4, 0.5, 0); scene.add(p2);
     }
 
-    // --- 2. 華麗跑步遊戲 (Run) ---
     function setupRunningGame() {
-        scene.background = new THREE.Color(0x87CEFA);
-        scene.fog = new THREE.Fog(0x87CEFA, 20, 100);
-
-        camera.position.set(0, 5, 12);
-        camera.lookAt(0, 2, -10);
-
+        scene.background = new THREE.Color(0x87CEFA); scene.fog = new THREE.Fog(0x87CEFA, 20, 100);
+        camera.position.set(0, 5, 12); camera.lookAt(0, 2, -10);
         const trackLength = 200;
         const trackGeo = new THREE.PlaneGeometry(12, trackLength);
-        const canvas = document.createElement('canvas');
-        canvas.width = 128; canvas.height = 1024;
+        const canvas = document.createElement('canvas'); canvas.width = 128; canvas.height = 1024;
         const ctx = canvas.getContext('2d');
         const grd = ctx.createLinearGradient(0, 0, 0, 1024);
-        grd.addColorStop(0, "#ff0000"); grd.addColorStop(0.2, "#ffff00");
-        grd.addColorStop(0.4, "#00ff00"); grd.addColorStop(0.6, "#00ffff");
-        grd.addColorStop(0.8, "#0000ff"); grd.addColorStop(1, "#ff00ff");
-        ctx.fillStyle = grd; ctx.fillRect(0,0,128,1024);
-        ctx.fillStyle = 'white'; ctx.fillRect(62, 0, 4, 1024); 
-        
-        const trackTex = new THREE.CanvasTexture(canvas);
-        const trackMat = new THREE.MeshStandardMaterial({ map: trackTex, roughness: 0.8 });
-        const track = new THREE.Mesh(trackGeo, trackMat);
-        track.rotation.x = -Math.PI / 2;
-        track.position.set(0, 0, -trackLength/2 + 5);
-        track.receiveShadow = true;
-        scene.add(track);
-
-        for(let z = 0; z > -trackLength; z-=10) {
-            createAudience(-8, z);
-            createAudience(8, z);
-        }
-
+        grd.addColorStop(0, "#ff0000"); grd.addColorStop(0.2, "#ffff00"); grd.addColorStop(0.4, "#00ff00");
+        grd.addColorStop(0.6, "#00ffff"); grd.addColorStop(0.8, "#0000ff"); grd.addColorStop(1, "#ff00ff");
+        ctx.fillStyle = grd; ctx.fillRect(0,0,128,1024); ctx.fillStyle = 'white'; ctx.fillRect(62, 0, 4, 1024); 
+        const track = new THREE.Mesh(trackGeo, new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(canvas), roughness: 0.8 }));
+        track.rotation.x = -Math.PI / 2; track.position.set(0, 0, -trackLength/2 + 5); track.receiveShadow = true; scene.add(track);
+        for(let z = 0; z > -trackLength; z-=10) { createAudience(-8, z); createAudience(8, z); }
         const finishZ = -trackLength + 10;
-        const archGroup = new THREE.Group();
-        const colMat = new THREE.MeshStandardMaterial({color:0xffd700, metalness: 0.8, roughness: 0.2});
+        const archGroup = new THREE.Group(); const colMat = new THREE.MeshStandardMaterial({color:0xffd700});
         const col1 = new THREE.Mesh(new THREE.CylinderGeometry(1,1,10), colMat); col1.position.set(-6, 5, finishZ);
         const col2 = new THREE.Mesh(new THREE.CylinderGeometry(1,1,10), colMat); col2.position.set(6, 5, finishZ);
         const top = new THREE.Mesh(new THREE.BoxGeometry(16, 2, 2), colMat); top.position.set(0, 10, finishZ);
-        const bannerGeo = new THREE.PlaneGeometry(14, 3);
-        const bannerMat = new THREE.MeshBasicMaterial({color: 0xff0000, side: THREE.DoubleSide});
-        const banner = new THREE.Mesh(bannerGeo, bannerMat); banner.position.set(0, 8.5, finishZ);
-        
-        archGroup.add(col1, col2, top, banner);
-        scene.add(archGroup);
-
+        const banner = new THREE.Mesh(new THREE.PlaneGeometry(14, 3), new THREE.MeshBasicMaterial({color: 0xff0000, side: THREE.DoubleSide})); banner.position.set(0, 8.5, finishZ);
+        archGroup.add(col1, col2, top, banner); scene.add(archGroup);
         objects.p1.runner = createVoxelHuman(0xff0055); objects.p1.runner.position.set(-3, 0, 5); scene.add(objects.p1.runner);
         objects.p2.runner = createVoxelHuman(0x0055ff); objects.p2.runner.position.set(3, 0, 5); scene.add(objects.p2.runner);
     }
 
     function createAudience(x, z) {
         const group = new THREE.Group();
-        const stand = new THREE.Mesh(new THREE.BoxGeometry(4, 2, 8), new THREE.MeshStandardMaterial({color: 0x555555}));
-        stand.position.y = 1;
-        group.add(stand);
+        const stand = new THREE.Mesh(new THREE.BoxGeometry(4, 2, 8), new THREE.MeshStandardMaterial({color: 0x555555})); stand.position.y = 1; group.add(stand);
         for(let i=0; i<5; i++) {
             const head = new THREE.Mesh(new THREE.BoxGeometry(0.8,0.8,0.8), new THREE.MeshStandardMaterial({color: Math.random()*0xffffff}));
-            head.position.set((Math.random()-0.5)*3, 2.5, (Math.random()-0.5)*6);
-            group.add(head);
-            objects.env.push(head);
+            head.position.set((Math.random()-0.5)*3, 2.5, (Math.random()-0.5)*6); group.add(head); objects.env.push(head);
         }
-        group.position.set(x, 0, z);
-        scene.add(group);
+        group.position.set(x, 0, z); scene.add(group);
     }
 
     function createVoxelHuman(color) {
-        const group = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: color });
-        const skin = new THREE.MeshStandardMaterial({ color: 0xffccaa });
+        const group = new THREE.Group(); const mat = new THREE.MeshStandardMaterial({ color: color }); const skin = new THREE.MeshStandardMaterial({ color: 0xffccaa });
         const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), skin); head.position.y = 2.4; head.castShadow = true;
         const body = new THREE.Mesh(new THREE.BoxGeometry(1, 1.2, 0.6), mat); body.position.y = 1.4; body.castShadow = true;
         const armL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1, 0.3), mat); armL.position.set(-0.7, 1.4, 0);
         const armR = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1, 0.3), mat); armR.position.set(0.7, 1.4, 0);
         const legL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1, 0.35), new THREE.MeshStandardMaterial({color:0x333})); legL.position.set(-0.3, 0.5, 0);
         const legR = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1, 0.35), new THREE.MeshStandardMaterial({color:0x333})); legR.position.set(0.3, 0.5, 0);
-        group.add(head, body, armL, armR, legL, legR);
-        return group;
+        group.add(head, body, armL, armR, legL, legR); return group;
     }
 
-    // --- 3. 釣魚遊戲 (Fish) ---
     function setupFishingGame() {
-        scene.background = new THREE.Color(0xaaccff);
-        scene.fog = new THREE.Fog(0xaaccff, 10, 80);
-
-        const waterGeo = new THREE.PlaneGeometry(80, 80, 64, 64);
-        const waterMat = new THREE.MeshPhysicalMaterial({ 
-            color: 0x0077be, transparent: true, opacity: 0.8, 
-            roughness: 0.1, metalness: 0.1, flatShading: true 
-        });
-        objects.water = new THREE.Mesh(waterGeo, waterMat);
-        objects.water.rotation.x = -Math.PI / 2;
-        objects.water.position.y = -1;
-        objects.water.receiveShadow = true;
-        scene.add(objects.water);
-
-        const dock = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 6), new THREE.MeshStandardMaterial({color: 0x8b5a2b}));
-        dock.position.set(0, -0.5, 6); dock.receiveShadow = true;
-        scene.add(dock);
-
+        scene.background = new THREE.Color(0xaaccff); scene.fog = new THREE.Fog(0xaaccff, 10, 80);
+        const water = new THREE.Mesh(new THREE.PlaneGeometry(80, 80, 64, 64), new THREE.MeshPhysicalMaterial({ color: 0x0077be, transparent: true, opacity: 0.8, roughness: 0.1 }));
+        water.rotation.x = -Math.PI / 2; water.position.y = -1; water.receiveShadow = true; objects.water = water; scene.add(water);
+        const dock = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 6), new THREE.MeshStandardMaterial({color: 0x8b5a2b})); dock.position.set(0, -0.5, 6); dock.receiveShadow = true; scene.add(dock);
         for(let i=0; i<5; i++) createCloud();
-
         objects.p1.fish = createLowPolyFish(0xff0055); objects.p1.fish.position.set(-4, -2, -15); scene.add(objects.p1.fish);
         objects.p2.fish = createLowPolyFish(0x0055ff); objects.p2.fish.position.set(4, -2, -15); scene.add(objects.p2.fish);
-
-        const rod1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.1, 5), new THREE.MeshStandardMaterial({color:0x555}));
-        rod1.position.set(-4, 2, 7); rod1.rotation.x = Math.PI/3; scene.add(rod1);
-        const rod2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.1, 5), new THREE.MeshStandardMaterial({color:0x555}));
-        rod2.position.set(4, 2, 7); rod2.rotation.x = Math.PI/3; scene.add(rod2);
+        const rod1 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.1, 5), new THREE.MeshStandardMaterial({color:0x555})); rod1.position.set(-4, 2, 7); rod1.rotation.x = Math.PI/3; scene.add(rod1);
+        const rod2 = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.1, 5), new THREE.MeshStandardMaterial({color:0x555})); rod2.position.set(4, 2, 7); rod2.rotation.x = Math.PI/3; scene.add(rod2);
     }
 
     function createCloud() {
-        const group = new THREE.Group();
-        const geo = new THREE.DodecahedronGeometry(1, 0);
-        const mat = new THREE.MeshStandardMaterial({color: 0xffffff, flatShading: true});
-        for(let i=0; i<3; i++) {
-            const m = new THREE.Mesh(geo, mat);
-            m.position.set((Math.random()-0.5)*2, (Math.random()-0.5)*1, (Math.random()-0.5)*1);
-            m.scale.setScalar(Math.random()*1 + 0.5);
-            group.add(m);
-        }
-        group.position.set((Math.random()-0.5)*40, Math.random()*5 + 5, -20 - Math.random()*20);
-        scene.add(group);
-        objects.env.push(group);
+        const group = new THREE.Group(); const geo = new THREE.DodecahedronGeometry(1, 0); const mat = new THREE.MeshStandardMaterial({color: 0xffffff, flatShading: true});
+        for(let i=0; i<3; i++) { const m = new THREE.Mesh(geo, mat); m.position.set((Math.random()-0.5)*2, (Math.random()-0.5)*1, (Math.random()-0.5)*1); m.scale.setScalar(Math.random()*1 + 0.5); group.add(m); }
+        group.position.set((Math.random()-0.5)*40, Math.random()*5 + 5, -20 - Math.random()*20); scene.add(group); objects.env.push(group);
     }
 
     function createLowPolyFish(color) {
-        const group = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.5, 8), new THREE.MeshStandardMaterial({color: color, flatShading: true}));
-        body.rotation.z = Math.PI / 2;
-        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1, 8), new THREE.MeshStandardMaterial({color: color, flatShading: true}));
-        tail.rotation.z = -Math.PI / 2; tail.position.x = -1.5;
-        group.add(body, tail);
-        return group;
+        const group = new THREE.Group(); const body = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.5, 8), new THREE.MeshStandardMaterial({color: color, flatShading: true})); body.rotation.z = Math.PI / 2;
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1, 8), new THREE.MeshStandardMaterial({color: color, flatShading: true})); tail.rotation.z = -Math.PI / 2; tail.position.x = -1.5; group.add(body, tail); return group;
     }
 
-    // --- 4. 雪糕遊戲 (Ice Cream) ---
     function setupIceCreamGame() {
-        scene.background = new THREE.Color(0xffe4e1);
-        createFancyFloor(0xffffff);
-
+        scene.background = new THREE.Color(0xffe4e1); createFancyFloor(0xffffff);
         objects.p1.eater = createVoxelHuman(0xff0055); objects.p1.eater.position.set(-4, 0, 0); objects.p1.eater.scale.set(2,2,2); scene.add(objects.p1.eater);
         objects.p2.eater = createVoxelHuman(0x0055ff); objects.p2.eater.position.set(4, 0, 0); objects.p2.eater.scale.set(2,2,2); scene.add(objects.p2.eater);
-
         objects.p1.icecream = createFancyIceCream(); objects.p1.icecream.position.set(-2.5, 3, 2); objects.p1.icecream.rotation.z = 0.5; scene.add(objects.p1.icecream);
         objects.p2.icecream = createFancyIceCream(); objects.p2.icecream.position.set(5.5, 3, 2); objects.p2.icecream.rotation.z = -0.5; scene.add(objects.p2.icecream);
     }
 
     function createFancyIceCream() {
-        const group = new THREE.Group();
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.5, 16), new THREE.MeshStandardMaterial({color: 0xffa500}));
-        cone.rotation.x = Math.PI;
+        const group = new THREE.Group(); const cone = new THREE.Mesh(new THREE.ConeGeometry(0.8, 2.5, 16), new THREE.MeshStandardMaterial({color: 0xffa500})); cone.rotation.x = Math.PI;
         const ballGeo = new THREE.IcosahedronGeometry(0.7, 1);
         const b1 = new THREE.Mesh(ballGeo, new THREE.MeshStandardMaterial({color: 0xffffff, flatShading:true})); b1.position.y = 1.2;
         const b2 = new THREE.Mesh(ballGeo, new THREE.MeshStandardMaterial({color: 0xffc0cb, flatShading:true})); b2.position.y = 1.8; b2.scale.set(0.9,0.9,0.9);
         const b3 = new THREE.Mesh(ballGeo, new THREE.MeshStandardMaterial({color: 0x8b4513, flatShading:true})); b3.position.y = 2.3; b3.scale.set(0.8,0.8,0.8);
-        group.add(cone, b1, b2, b3);
-        return group;
+        group.add(cone, b1, b2, b3); return group;
     }
 
-    // --- 視覺更新 ---
     function updateGameVisuals(player) {
-        const progress = player === 1 ? p1Progress : p2Progress;
-        const obj = player === 1 ? objects.p1 : objects.p2;
-        const xPos = player === 1 ? -4 : 4;
-
+        const progress = player === 1 ? p1Progress : p2Progress; const obj = player === 1 ? objects.p1 : objects.p2; const xPos = player === 1 ? -4 : 4;
         spawnParticles(obj.balloon || obj.runner || obj.fish || obj.eater, 0xffaa00, 2);
-
-        if (currentGame === 1) { // 氣球
-            const scale = 1 + (progress / 20); 
-            obj.balloon.scale.set(scale, scale, scale);
-            obj.balloon.position.y = 2 + Math.sin(Date.now()*0.02)*0.2;
-            if (progress >= 100) { 
-                playSound('pop'); // 爆破音效
-                spawnConfetti(xPos, 3, 0); 
-                obj.balloon.visible = false; 
-            }
+        if (currentGame === 1) { 
+            const scale = 1 + (progress / 20); obj.balloon.scale.set(scale, scale, scale); obj.balloon.position.y = 2 + Math.sin(Date.now()*0.02)*0.2;
+            if (progress >= 100) { playSound('pop'); spawnConfetti(xPos, 3, 0); obj.balloon.visible = false; }
         } 
-        else if (currentGame === 2) { // 跑步
-            const zPos = 5 - (progress / 100 * 190);
-            obj.runner.position.z = zPos;
-            const t = Date.now() * 0.02;
-            obj.runner.children[2].rotation.x = Math.sin(t); 
-            obj.runner.children[3].rotation.x = -Math.sin(t); 
-            obj.runner.children[4].rotation.x = -Math.sin(t); 
-            obj.runner.children[5].rotation.x = Math.sin(t); 
-            obj.runner.position.y = Math.abs(Math.sin(t*2)) * 0.5;
+        else if (currentGame === 2) { 
+            const zPos = 5 - (progress / 100 * 190); obj.runner.position.z = zPos; const t = Date.now() * 0.02;
+            obj.runner.children[2].rotation.x = Math.sin(t); obj.runner.children[3].rotation.x = -Math.sin(t); obj.runner.children[4].rotation.x = -Math.sin(t); obj.runner.children[5].rotation.x = Math.sin(t); obj.runner.position.y = Math.abs(Math.sin(t*2)) * 0.5;
         }
-        else if (currentGame === 3) { // 釣魚
-            const yPos = -2 + (progress / 100 * 4);
-            const zPos = -15 + (progress / 100 * 20);
-            obj.fish.position.set(xPos, yPos, zPos);
-            obj.fish.rotation.x = Math.sin(Date.now() * 0.02) * 0.5;
-            obj.fish.rotation.y = Math.PI + Math.sin(Date.now() * 0.05) * 0.5;
+        else if (currentGame === 3) { 
+            const yPos = -2 + (progress / 100 * 4); const zPos = -15 + (progress / 100 * 20); obj.fish.position.set(xPos, yPos, zPos); obj.fish.rotation.x = Math.sin(Date.now() * 0.02) * 0.5; obj.fish.rotation.y = Math.PI + Math.sin(Date.now() * 0.05) * 0.5;
         }
-        else if (currentGame === 4) { // 雪糕
-            const scale = 1 - (progress / 110);
-            if (scale > 0) obj.icecream.scale.set(scale, scale, scale);
-            obj.eater.rotation.x = -0.2 + Math.sin(Date.now() * 0.05) * 0.3;
+        else if (currentGame === 4) { 
+            const scale = 1 - (progress / 110); if (scale > 0) obj.icecream.scale.set(scale, scale, scale); obj.eater.rotation.x = -0.2 + Math.sin(Date.now() * 0.05) * 0.3;
         }
     }
 
-    // --- 環境與特效 ---
     function createFancyFloor(color = 0x222222) {
-        const grid = new THREE.GridHelper(100, 50, 0xffffff, 0x555555);
-        grid.position.y = 0.01; grid.material.opacity = 0.2; grid.material.transparent = true;
-        scene.add(grid);
-        const plane = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: color, roughness: 0.8 }));
-        plane.rotation.x = -Math.PI / 2; plane.receiveShadow = true;
-        scene.add(plane);
+        const grid = new THREE.GridHelper(100, 50, 0xffffff, 0x555555); grid.position.y = 0.01; grid.material.opacity = 0.2; grid.material.transparent = true; scene.add(grid);
+        const plane = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: color, roughness: 0.8 })); plane.rotation.x = -Math.PI / 2; plane.receiveShadow = true; scene.add(plane);
     }
 
     function createMenuBackground() {
         scene.background = new THREE.Color(0x050510);
         for(let i=0; i<50; i++) {
             const box = new THREE.Mesh(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color: new THREE.Color().setHSL(Math.random(), 1, 0.5), wireframe: true}));
-            box.position.set((Math.random()-0.5)*40, (Math.random()-0.5)*20, (Math.random()-0.5)*20 - 10);
-            scene.add(box);
-            objects.env.push(box);
+            box.position.set((Math.random()-0.5)*40, (Math.random()-0.5)*20, (Math.random()-0.5)*20 - 10); scene.add(box); objects.env.push(box);
         }
     }
 
     function spawnParticles(target, color, count) {
-        const geo = new THREE.BufferGeometry();
-        const pos = [];
+        const geo = new THREE.BufferGeometry(); const pos = [];
         for(let i=0; i<count; i++) pos.push(target.position.x + (Math.random()-0.5), target.position.y + (Math.random()-0.5), target.position.z);
         geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
         const pts = new THREE.Points(geo, new THREE.PointsMaterial({color: color, size: 0.3, transparent: true}));
-        scene.add(pts);
-        objects.particles.push({mesh: pts, life: 1.0, vel: new THREE.Vector3(0, 0.1, 0)});
+        scene.add(pts); objects.particles.push({mesh: pts, life: 1.0, vel: new THREE.Vector3(0, 0.1, 0)});
     }
 
     function spawnConfetti(x, y, z) {
-        const geo = new THREE.BufferGeometry();
-        const pos = [], colors = [];
+        const geo = new THREE.BufferGeometry(); const pos = [], colors = [];
         for(let i=0; i<300; i++) {
             pos.push(x + (Math.random()-0.5)*5, y + (Math.random()-0.5)*5, z + (Math.random()-0.5)*5);
-            const c = new THREE.Color().setHSL(Math.random(), 1, 0.5);
-            colors.push(c.r, c.g, c.b);
+            const c = new THREE.Color().setHSL(Math.random(), 1, 0.5); colors.push(c.r, c.g, c.b);
         }
-        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
         const pts = new THREE.Points(geo, new THREE.PointsMaterial({vertexColors: true, size: 0.5}));
-        scene.add(pts);
-        objects.particles.push({mesh: pts, life: 4.0, vel: new THREE.Vector3(0, 0.1, 0), isConfetti: true});
+        scene.add(pts); objects.particles.push({mesh: pts, life: 4.0, vel: new THREE.Vector3(0, 0.1, 0), isConfetti: true});
     }
 
     function onWindowResize() {
@@ -674,39 +513,25 @@
     function animate() {
         requestAnimationFrame(animate);
         const delta = clock.getDelta();
-
         if(currentGame === 0) objects.env.forEach(obj => { obj.rotation.x += delta; obj.rotation.y += delta; });
-
         if(currentGame === 2) {
             const leaderZ = Math.min(objects.p1.runner.position.z, objects.p2.runner.position.z);
-            const targetZ = leaderZ + 12;
-            camera.position.z += (targetZ - camera.position.z) * 0.1;
-            camera.position.x = 0; 
+            const targetZ = leaderZ + 12; camera.position.z += (targetZ - camera.position.z) * 0.1; camera.position.x = 0; 
             objects.env.forEach(head => { head.position.y = 2.5 + Math.abs(Math.sin(Date.now()*0.005 + head.position.x))*0.5; });
         }
-
         if(currentGame === 3) {
-            objects.env.forEach(cloud => { 
-                cloud.position.x += delta * 0.5; 
-                if(cloud.position.x > 20) cloud.position.x = -20;
-            });
+            objects.env.forEach(cloud => { cloud.position.x += delta * 0.5; if(cloud.position.x > 20) cloud.position.x = -20; });
             if(objects.water) objects.water.position.y = -1 + Math.sin(Date.now()*0.002)*0.2;
         }
-
         for(let i = objects.particles.length - 1; i >= 0; i--) {
-            let p = objects.particles[i];
-            p.life -= delta;
-            p.mesh.position.add(p.vel);
+            let p = objects.particles[i]; p.life -= delta; p.mesh.position.add(p.vel);
             if(p.isConfetti) { p.vel.y -= 0.005; p.mesh.rotation.x += 0.1; }
-            p.mesh.material.opacity = p.life;
-            if(p.life <= 0) { scene.remove(p.mesh); objects.particles.splice(i, 1); }
+            p.mesh.material.opacity = p.life; if(p.life <= 0) { scene.remove(p.mesh); objects.particles.splice(i, 1); }
         }
-
         renderer.render(scene, camera);
     }
 
     init();
-
 </script>
 </body>
 </html>
